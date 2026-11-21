@@ -1,0 +1,196 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String             @id @default(cuid())
+  name              String
+  email             String             @unique
+  passwordHash      String
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  preferences       UserPreference?
+  accounts          Account[]
+  transactions      Transaction[]
+  categories        Category[]
+  budgets           Budget[]
+  savingsGoals      SavingsGoal[]
+  recurringExpenses RecurringExpense[]
+  challenges        Challenge[]
+  notifications     Notification[]
+  backupRecords     BackupRecord[]
+
+  @@map("users")
+}
+
+model UserPreference {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currency             String   @default("INR")
+  theme                String   @default("dark")
+  dailyReminder        Boolean  @default(true)
+  budgetAlertThreshold Float    @default(0.85)
+
+  @@map("user_preferences")
+}
+
+model Account {
+  id                     String             @id @default(cuid())
+  userId                 String
+  user                   User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name                   String
+  type                   String             // "CASH", "BANK", "SAVINGS", "WALLET", "OTHER"
+  balance                Float              @default(0.0)
+  isDefault              Boolean            @default(false)
+  color                  String             @default("#10b981")
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  transactions           Transaction[]      @relation("SourceAccount")
+  destinationTransfers   Transaction[]      @relation("DestinationAccount")
+  recurringExpenses      RecurringExpense[]
+
+  @@map("accounts")
+}
+
+model Category {
+  id                String             @id @default(cuid())
+  userId            String?            // null = predefined system category
+  user              User?              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name              String
+  icon              String             // Lucide icon name, e.g. "Utensils", "Bus", "ShoppingBag"
+  color             String             @default("#64748b")
+  type              String             @default("EXPENSE") // "EXPENSE" or "INCOME"
+  budgetLimit       Float?
+  createdAt         DateTime           @default(now())
+
+  transactions      Transaction[]
+  budgets           Budget[]
+  recurringExpenses RecurringExpense[]
+
+  @@map("categories")
+}
+
+model Transaction {
+  id                    String    @id @default(cuid())
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId             String
+  account               Account   @relation("SourceAccount", fields: [accountId], references: [id], onDelete: Cascade)
+  destinationAccountId  String?
+  destinationAccount    Account?  @relation("DestinationAccount", fields: [destinationAccountId], references: [id], onDelete: SetNull)
+  categoryId            String?
+  category              Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  type                  String    // "INCOME", "EXPENSE", "TRANSFER"
+  amount                Float
+  date                  DateTime  @default(now())
+  description           String
+  paymentMethod         String    @default("CASH") // "CASH", "UPI", "CARD", "NET_BANKING", "TRANSFER"
+  isNecessary           Boolean   @default(true)
+  notes                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId, date])
+  @@index([accountId])
+  @@index([categoryId])
+  @@map("transactions")
+}
+
+model Budget {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId  String?   // null means total overall budget
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  period      String    // "DAILY", "WEEKLY", "MONTHLY"
+  amount      Float
+  startDate   DateTime  @default(now())
+  endDate     DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("budgets")
+}
+
+model SavingsGoal {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  targetAmount  Float
+  currentAmount Float     @default(0.0)
+  targetDate    DateTime
+  category      String?
+  status        String    @default("ACTIVE") // "ACTIVE", "COMPLETED", "PAUSED"
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("savings_goals")
+}
+
+model RecurringExpense {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId     String
+  account       Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  categoryId    String
+  category      Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name          String
+  amount        Float
+  frequency     String    // "DAILY", "WEEKLY", "MONTHLY", "YEARLY"
+  startDate     DateTime
+  endDate       DateTime?
+  lastProcessed DateTime?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("recurring_expenses")
+}
+
+model Challenge {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type          String    // "SEVEN_DAYS", "THIRTY_DAYS"
+  startDate     DateTime  @default(now())
+  endDate       DateTime
+  status        String    @default("IN_PROGRESS") // "IN_PROGRESS", "COMPLETED", "FAILED"
+  daysCompleted Int       @default(0)
+  createdAt     DateTime  @default(now())
+
+  @@map("challenges")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      String   // "BUDGET_WARNING", "RECURRING_REMINDER", "DAILY_REMINDER", "SYSTEM", "TIP"
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@map("notifications")
+}
+
+model BackupRecord {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  filename  String
+  sizeBytes Int
+  createdAt DateTime @default(now())
+
+  @@map("backup_records")
+}
