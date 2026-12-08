@@ -9,6 +9,7 @@
     /* Bundler mode */
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "noEmit": true,
 
     /* Linting */
     "strict": true,

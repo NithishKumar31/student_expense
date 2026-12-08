@@ -1,16 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import {
-  TrendingDown,
   Plus,
   Mic,
-  ShieldAlert,
   Sparkles,
   Trash2,
   Edit2,
-  Filter,
-  CheckCircle2,
   AlertCircle,
   X,
+  TrendingDown,
 } from 'lucide-react';
 import { apiService } from '../services/api.js';
 import { Transaction, Account, Category } from '../types/index.js';
@@ -25,11 +22,9 @@ export const ExpensesPage: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Filters
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedNecessity, setSelectedNecessity] = useState('');
 
-  // Add / Edit Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Transaction | null>(null);
   const [amount, setAmount] = useState('');
@@ -132,10 +127,7 @@ export const ExpensesPage: React.FC = () => {
         res = await apiService.createTransaction(payload);
       }
 
-      if (res.data?.smartSuggestion) {
-        setSmartTip(res.data.smartSuggestion);
-      }
-
+      if (res.data?.smartSuggestion) setSmartTip(res.data.smartSuggestion);
       setIsModalOpen(false);
       fetchExpenses();
       window.dispatchEvent(new CustomEvent('smartspend_refresh'));
@@ -158,34 +150,35 @@ export const ExpensesPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 animate-fadeIn pb-12">
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-rose-900 via-pink-900 to-slate-900 text-white p-6 rounded-3xl shadow-xl">
+    <div className="space-y-5 pb-12">
+      {/* Carbon Hero Banner */}
+      <div className="bg-carbon-card text-white p-6 rounded-3xl shadow-lg border border-neutral-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-950/60 border border-rose-600 text-rose-300">
+          <span className="text-[11px] font-medium px-3 py-1 rounded-full bg-white/10 text-neutral-300">
             Outflow & Necessary vs Unnecessary
           </span>
-          <h1 className="text-2xl sm:text-3xl font-black mt-2">
-            Total Spent: {formatCurrency(totalExpense)}
-          </h1>
-          <p className="text-xs text-rose-100 mt-1">
-            Categorize, analyze, and keep unnecessary spends under complete control.
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mt-3">
+            {formatCurrency(totalExpense)}
+          </h2>
+          <p className="text-xs text-neutral-300 mt-1 flex items-center gap-1.5">
+            <TrendingDown className="w-3.5 h-3.5 text-rose-400" />
+            <span>Categorize and keep discretionary spending under control</span>
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={onOpenVoiceModal}
-            className="flex items-center gap-1.5 px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-xl shadow-lg transition active:scale-95"
+            className="flex items-center gap-1.5 px-4 py-2 bg-white/10 hover:bg-white/20 text-white font-medium text-xs rounded-full transition"
           >
-            <Mic className="w-4 h-4 animate-pulse" />
+            <Mic className="w-3.5 h-3.5" />
             <span>Voice Entry</span>
           </button>
           <button
             onClick={() => handleOpenModal()}
-            className="flex items-center gap-1.5 px-4 py-2.5 bg-rose-500 hover:bg-rose-400 text-slate-950 font-bold text-xs rounded-xl shadow-lg transition active:scale-95"
+            className="flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-neutral-200 text-neutral-950 font-semibold text-xs rounded-full shadow-sm transition active:scale-95"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Add Expense</span>
           </button>
         </div>
@@ -193,18 +186,15 @@ export const ExpensesPage: React.FC = () => {
 
       {/* Constructive Smart Tip Alert */}
       {smartTip && (
-        <div className="p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl flex items-start justify-between gap-3 text-amber-800 dark:text-amber-300 text-xs animate-slideDown">
+        <div className="surface-card p-4 border-amber-300 dark:border-amber-800 flex items-start justify-between gap-3 text-xs">
           <div className="flex items-start gap-2.5">
             <Sparkles className="w-4 h-4 mt-0.5 shrink-0 text-amber-500" />
             <div>
-              <p className="font-bold">Smart Spending Feedback</p>
-              <p className="mt-0.5 leading-relaxed">{smartTip}</p>
+              <p className="font-semibold text-neutral-900 dark:text-white">Smart Spending Feedback</p>
+              <p className="mt-0.5 text-neutral-600 dark:text-neutral-300 leading-relaxed">{smartTip}</p>
             </div>
           </div>
-          <button
-            onClick={() => setSmartTip(null)}
-            className="p-1 text-amber-400 hover:text-amber-600"
-          >
+          <button onClick={() => setSmartTip(null)} className="p-1 text-neutral-400 hover:text-neutral-700">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -212,53 +202,55 @@ export const ExpensesPage: React.FC = () => {
 
       {/* Breakdown Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-          <span className="text-xs text-slate-500">Total Recorded Outflow</span>
-          <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">
+        <div className="surface-card p-5">
+          <span className="text-xs font-medium text-neutral-500">Total Recorded Outflow</span>
+          <p className="text-2xl font-bold text-neutral-950 dark:text-white mt-2">
             {formatCurrency(totalExpense)}
           </p>
         </div>
 
-        <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-emerald-500/20 dark:border-emerald-500/20 shadow-sm">
-          <div className="flex items-center justify-between text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
+        <div className="surface-card p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-neutral-500">
             <span>Essential / Necessary</span>
-            <span>{totalExpense > 0 ? Math.round((necessaryTotal / totalExpense) * 100) : 0}%</span>
+            <span className="text-emerald-600 font-semibold">
+              {totalExpense > 0 ? Math.round((necessaryTotal / totalExpense) * 100) : 0}%
+            </span>
           </div>
-          <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+          <p className="text-2xl font-bold text-neutral-950 dark:text-white mt-2">
             {formatCurrency(necessaryTotal)}
           </p>
         </div>
 
-        <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-amber-500/20 dark:border-amber-500/20 shadow-sm">
-          <div className="flex items-center justify-between text-xs text-amber-600 dark:text-amber-400 font-semibold">
+        <div className="surface-card p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-neutral-500">
             <span>Discretionary / Unnecessary</span>
-            <span>{totalExpense > 0 ? Math.round((unnecessaryTotal / totalExpense) * 100) : 0}%</span>
+            <span className="text-amber-600 font-semibold">
+              {totalExpense > 0 ? Math.round((unnecessaryTotal / totalExpense) * 100) : 0}%
+            </span>
           </div>
-          <p className="text-xl font-bold text-amber-600 dark:text-amber-400 mt-1">
+          <p className="text-2xl font-bold text-neutral-950 dark:text-white mt-2">
             {formatCurrency(unnecessaryTotal)}
           </p>
         </div>
       </div>
 
-      {/* Filter Row */}
+      {/* Filters */}
       <div className="flex flex-wrap items-center gap-3 text-xs">
         <select
           value={selectedCategory}
           onChange={(e) => setSelectedCategory(e.target.value)}
-          className="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl"
+          className="px-4 py-2 bg-white dark:bg-[#17181C] border border-neutral-200 dark:border-neutral-800 rounded-full shadow-sm"
         >
           <option value="">All Categories</option>
           {expenseCategories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
+            <option key={c.id} value={c.id}>{c.name}</option>
           ))}
         </select>
 
         <select
           value={selectedNecessity}
           onChange={(e) => setSelectedNecessity(e.target.value)}
-          className="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl"
+          className="px-4 py-2 bg-white dark:bg-[#17181C] border border-neutral-200 dark:border-neutral-800 rounded-full shadow-sm"
         >
           <option value="">All Classifications</option>
           <option value="true">Necessary Only</option>
@@ -267,82 +259,69 @@ export const ExpensesPage: React.FC = () => {
       </div>
 
       {/* Expense Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div className="surface-card p-6 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-slate-500 text-[10px] font-semibold uppercase">
-                <th className="py-3 px-4">Date</th>
-                <th className="py-3 px-4">Description</th>
-                <th className="py-3 px-4">Category</th>
-                <th className="py-3 px-4">Account</th>
-                <th className="py-3 px-4">Classification</th>
-                <th className="py-3 px-4 text-right">Amount</th>
-                <th className="py-3 px-4 text-center">Actions</th>
+              <tr className="border-b border-neutral-100 dark:border-neutral-800 text-neutral-400 font-medium">
+                <th className="py-3 px-3 font-medium">Date</th>
+                <th className="py-3 px-3 font-medium">Description</th>
+                <th className="py-3 px-3 font-medium">Category</th>
+                <th className="py-3 px-3 font-medium">Account</th>
+                <th className="py-3 px-3 font-medium">Classification</th>
+                <th className="py-3 px-3 font-medium text-right">Amount</th>
+                <th className="py-3 px-3 font-medium text-center">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-medium">
+            <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800/70">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-slate-400">
-                    Loading expenses...
-                  </td>
+                  <td colSpan={7} className="py-10 text-center text-neutral-400">Loading expenses...</td>
                 </tr>
               ) : expenses.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-slate-400">
-                    No expense records found.
-                  </td>
+                  <td colSpan={7} className="py-10 text-center text-neutral-400">No expense records found.</td>
                 </tr>
               ) : (
                 expenses.map((exp) => {
                   const Icon = getCategoryIcon(exp.category?.icon || 'Tag');
                   return (
-                    <tr
-                      key={exp.id}
-                      className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition"
-                    >
-                      <td className="py-3 px-4 text-slate-500 whitespace-nowrap">
-                        {formatDate(exp.date)}
-                      </td>
-                      <td className="py-3 px-4 font-semibold text-slate-900 dark:text-white">
-                        {exp.description}
-                      </td>
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                    <tr key={exp.id} className="hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40 transition">
+                      <td className="py-3.5 px-3 text-neutral-500 whitespace-nowrap">{formatDate(exp.date)}</td>
+                      <td className="py-3.5 px-3 font-semibold text-neutral-900 dark:text-white">{exp.description}</td>
+                      <td className="py-3.5 px-3 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 font-medium">
                           <Icon className="w-3 h-3" />
                           <span>{exp.category?.name || 'Expense'}</span>
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
-                        {exp.account?.name || 'Account'}
-                      </td>
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-3.5 px-3 text-neutral-600 dark:text-neutral-400">{exp.account?.name || 'Account'}</td>
+                      <td className="py-3.5 px-3 whitespace-nowrap">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                          className={`px-3 py-1 rounded-full text-[11px] font-semibold ${
                             exp.isNecessary
-                              ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400'
-                              : 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400'
+                              ? 'bg-neutral-200/80 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
+                              : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
                           }`}
                         >
                           {exp.isNecessary ? 'Necessary' : 'Discretionary'}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-right font-bold text-sm text-rose-600 dark:text-rose-400 whitespace-nowrap">
+                      <td className="py-3.5 px-3 text-right font-bold text-sm text-neutral-900 dark:text-white whitespace-nowrap">
                         -{formatCurrency(exp.amount)}
                       </td>
-                      <td className="py-3 px-4 text-center whitespace-nowrap">
+                      <td className="py-3.5 px-3 text-center whitespace-nowrap">
                         <div className="flex items-center justify-center gap-1">
                           <button
                             onClick={() => handleOpenModal(exp)}
-                            className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
+                            className="p-1.5 rounded-full text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800"
                             title="Edit"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleDelete(exp.id)}
-                            className="p-1 rounded-lg text-slate-400 hover:text-rose-600"
+                            className="p-1.5 rounded-full text-neutral-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950"
                             title="Delete"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -360,22 +339,19 @@ export const ExpensesPage: React.FC = () => {
 
       {/* Add / Edit Expense Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-          <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="font-bold text-base text-slate-900 dark:text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="relative w-full max-w-md bg-white dark:bg-[#17181C] rounded-3xl shadow-2xl border border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-800">
+              <h3 className="font-semibold text-base text-neutral-900 dark:text-white">
                 {editingExpense ? 'Edit Expense' : 'Log New Expense'}
               </h3>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
+              <button onClick={() => setIsModalOpen(false)} className="p-1 rounded-full text-neutral-400 hover:text-neutral-700">
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {error && (
-              <div className="p-3 bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 rounded-xl text-xs flex items-center gap-2">
+              <div className="p-3 bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 rounded-2xl text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -383,9 +359,7 @@ export const ExpensesPage: React.FC = () => {
 
             <form onSubmit={handleSaveExpense} className="space-y-3 text-xs">
               <div>
-                <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Amount (₹)
-                </label>
+                <label className="block font-medium text-neutral-500 mb-1">Amount (₹)</label>
                 <input
                   type="number"
                   step="0.01"
@@ -393,35 +367,29 @@ export const ExpensesPage: React.FC = () => {
                   placeholder="e.g. 150"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-rose-600 text-base"
+                  className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl font-bold text-base"
                 />
               </div>
 
               <div>
-                <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Category
-                </label>
+                <label className="block font-medium text-neutral-500 mb-1">Category</label>
                 <select
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                  className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                 >
                   {expenseCategories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
+                    <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Paid From Account
-                </label>
+                <label className="block font-medium text-neutral-500 mb-1">Paid From Account</label>
                 <select
                   value={accountId}
                   onChange={(e) => setAccountId(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                  className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                 >
                   {accounts.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -433,26 +401,21 @@ export const ExpensesPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Date
-                  </label>
+                  <label className="block font-medium text-neutral-500 mb-1">Date</label>
                   <input
                     type="date"
                     required
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                    className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                   />
                 </div>
-
                 <div>
-                  <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Payment Method
-                  </label>
+                  <label className="block font-medium text-neutral-500 mb-1">Payment Method</label>
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                    className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                   >
                     <option value="CASH">Cash</option>
                     <option value="UPI">UPI</option>
@@ -463,30 +426,25 @@ export const ExpensesPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Description
-                </label>
+                <label className="block font-medium text-neutral-500 mb-1">Description</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Lunch with friends"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                  className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                 />
               </div>
 
-              {/* Classification */}
-              <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
-                <span className="font-medium text-slate-700 dark:text-slate-300">
-                  Spending Classification
-                </span>
-                <div className="flex gap-1">
+              <div className="flex items-center justify-between p-3 bg-[#F3F4F6] dark:bg-neutral-800 rounded-xl">
+                <span className="font-medium text-neutral-700 dark:text-neutral-300">Classification</span>
+                <div className="flex gap-1 bg-neutral-200 dark:bg-neutral-700 p-0.5 rounded-full">
                   <button
                     type="button"
                     onClick={() => setIsNecessary(true)}
-                    className={`px-3 py-1 rounded-lg font-semibold transition ${
-                      isNecessary ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-400'
+                    className={`px-3 py-1 rounded-full font-semibold transition ${
+                      isNecessary ? 'bg-[#1F2125] text-white shadow-sm' : 'text-neutral-500'
                     }`}
                   >
                     Necessary
@@ -494,8 +452,8 @@ export const ExpensesPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIsNecessary(false)}
-                    className={`px-3 py-1 rounded-lg font-semibold transition ${
-                      !isNecessary ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-400'
+                    className={`px-3 py-1 rounded-full font-semibold transition ${
+                      !isNecessary ? 'bg-[#1F2125] text-white shadow-sm' : 'text-neutral-500'
                     }`}
                   >
                     Unnecessary
@@ -507,13 +465,13 @@ export const ExpensesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="px-4 py-2 rounded-full text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl shadow-md transition"
+                  className="px-5 py-2 bg-[#1F2125] hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 text-white font-semibold rounded-full shadow-sm transition"
                 >
                   Save Expense
                 </button>

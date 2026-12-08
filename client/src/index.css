@@ -4,11 +4,90 @@
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased min-h-screen selection:bg-emerald-500 selection:text-white transition-colors duration-200;
+    @apply bg-[#F3F4F6] text-black dark:bg-[#0D0E11] dark:text-white font-bold antialiased min-h-screen selection:bg-neutral-900 selection:text-white dark:selection:bg-white dark:selection:text-neutral-900 transition-colors duration-200;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: 800;
+  }
+
+  button, input, select, textarea, label, th, td, p, span, a {
+    font-weight: 700;
   }
 }
 
-/* Custom subtle scrollbar */
+/* Enforce bold typography across utility weights */
+.font-normal,
+.font-medium,
+.font-semibold {
+  font-weight: 700 !important;
+}
+
+/* High-contrast crisp black text in Light Mode */
+html:not(.dark) .text-neutral-400,
+html:not(.dark) .text-neutral-500,
+html:not(.dark) .text-neutral-600,
+html:not(.dark) .text-neutral-700,
+html:not(.dark) .text-neutral-800,
+html:not(.dark) .text-neutral-900,
+html:not(.dark) .text-neutral-950,
+html:not(.dark) .text-slate-400,
+html:not(.dark) .text-slate-500,
+html:not(.dark) .text-slate-600,
+html:not(.dark) .text-slate-700,
+html:not(.dark) .text-slate-800,
+html:not(.dark) .text-slate-900 {
+  color: #09090b;
+}
+
+/* High-contrast crisp white text in Dark Mode */
+html.dark .text-neutral-300,
+html.dark .text-neutral-400,
+html.dark .text-neutral-500,
+html.dark .text-neutral-600,
+html.dark .text-slate-400,
+html.dark .text-slate-500 {
+  color: #f5f5f5;
+}
+
+/* Preserve bright text inside dark carbon cards */
+.bg-carbon-card,
+.bg-carbon-card .text-neutral-200,
+.bg-carbon-card .text-neutral-300,
+.bg-carbon-card .text-neutral-400 {
+  color: #ffffff;
+}
+
+/* Bold high-contrast Recharts axis labels */
+.recharts-cartesian-axis-tick-value {
+  font-weight: 700 !important;
+  fill: #09090b !important;
+}
+
+html.dark .recharts-cartesian-axis-tick-value {
+  fill: #f5f5f5 !important;
+}
+
+/* Signature carbon diagonal texture for dark hero & promo cards */
+.bg-carbon-card {
+  background-color: #1f2125;
+  background-image:
+    radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.08) 0%, transparent 45%),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.02) 0px,
+      rgba(255, 255, 255, 0.02) 12px,
+      transparent 12px,
+      transparent 24px
+    );
+}
+
+/* Clean elevated card surface */
+.surface-card {
+  @apply bg-white dark:bg-[#17181C] rounded-3xl border border-neutral-200/80 dark:border-neutral-800/80 shadow-[0_2px_12px_rgba(0,0,0,0.03)];
+}
+
+/* Subtle custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -19,5 +98,5 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-slate-300 dark:bg-slate-700 rounded-full hover:bg-slate-400 dark:hover:bg-slate-600;
+  @apply bg-neutral-300 dark:bg-neutral-700 rounded-full hover:bg-neutral-400 dark:hover:bg-neutral-600;
 }

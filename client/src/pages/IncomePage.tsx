@@ -1,16 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import {
-  TrendingUp,
   Plus,
-  Wallet,
-  Briefcase,
-  DollarSign,
-  Gift,
   Trash2,
   Edit2,
-  Calendar,
   AlertCircle,
   X,
+  TrendingUp,
 } from 'lucide-react';
 import { apiService } from '../services/api.js';
 import { Transaction, Account, Category } from '../types/index.js';
@@ -22,7 +17,6 @@ export const IncomePage: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Income Add / Edit modal
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingIncome, setEditingIncome] = useState<Transaction | null>(null);
   const [amount, setAmount] = useState('');
@@ -33,7 +27,6 @@ export const IncomePage: React.FC = () => {
   const [paymentMethod, setPaymentMethod] = useState('UPI');
   const [error, setError] = useState<string | null>(null);
 
-  // Custom Source Modal
   const [isCustomSourceOpen, setIsCustomSourceOpen] = useState(false);
   const [newSourceName, setNewSourceName] = useState('');
 
@@ -143,7 +136,7 @@ export const IncomePage: React.FC = () => {
       const res = await apiService.createCategory({
         name: newSourceName.trim(),
         icon: 'CircleDollarSign',
-        color: '#10b981',
+        color: '#1F2125',
         type: 'INCOME',
       });
       if (res.data?.success) {
@@ -157,39 +150,40 @@ export const IncomePage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 animate-fadeIn pb-12">
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-emerald-800 to-teal-900 text-white p-6 rounded-3xl shadow-xl">
+    <div className="space-y-5 pb-12">
+      {/* Carbon Hero Banner */}
+      <div className="bg-carbon-card text-white p-6 rounded-3xl shadow-lg border border-neutral-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-600 text-emerald-300">
+          <span className="text-[11px] font-medium px-3 py-1 rounded-full bg-white/10 text-neutral-300">
             Income Streams & Pocket Money
           </span>
-          <h1 className="text-2xl sm:text-3xl font-black mt-2">
-            Total Inflow: {formatCurrency(totalIncome)}
-          </h1>
-          <p className="text-xs text-emerald-100 mt-1">
-            Track allowance, pocket money, freelance income, and bonuses seamlessly.
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mt-3">
+            {formatCurrency(totalIncome)}
+          </h2>
+          <p className="text-xs text-neutral-300 mt-1 flex items-center gap-1.5">
+            <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Total inflow across {incomes.length} recorded deposits</span>
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setIsCustomSourceOpen(true)}
-            className="px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-medium text-xs rounded-xl transition"
+            className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white font-medium text-xs rounded-full transition"
           >
-            + Add Source Category
+            + Custom Source
           </button>
           <button
             onClick={() => handleOpenModal()}
-            className="flex items-center gap-1.5 px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl shadow-lg transition active:scale-95"
+            className="flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-neutral-200 text-neutral-950 font-semibold text-xs rounded-full shadow-sm transition active:scale-95"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Add Income</span>
           </button>
         </div>
       </div>
 
-      {/* Income Sources Cards */}
+      {/* Income Source Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {incomeCategories.map((source) => {
           const Icon = getCategoryIcon(source.icon);
@@ -198,23 +192,17 @@ export const IncomePage: React.FC = () => {
             .reduce((s, i) => s + i.amount, 0);
 
           return (
-            <div
-              key={source.id}
-              className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm"
-            >
-              <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs">
-                <div
-                  className="w-6 h-6 rounded-lg flex items-center justify-center text-white"
-                  style={{ backgroundColor: source.color }}
-                >
+            <div key={source.id} className="surface-card p-4">
+              <div className="flex items-center gap-2 text-neutral-500 dark:text-neutral-400 text-xs">
+                <div className="w-7 h-7 rounded-xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-700 dark:text-neutral-200">
                   <Icon className="w-3.5 h-3.5" />
                 </div>
-                <span className="font-semibold truncate">{source.name}</span>
+                <span className="font-medium truncate">{source.name}</span>
               </div>
-              <p className="text-lg font-bold text-slate-900 dark:text-white mt-2">
+              <p className="text-xl font-bold text-neutral-950 dark:text-white mt-3">
                 {formatCurrency(sourceSum)}
               </p>
-              <p className="text-[10px] text-slate-400 mt-0.5">
+              <p className="text-[11px] text-neutral-400 mt-1">
                 {incomes.filter((i) => i.categoryId === source.id).length} deposits
               </p>
             </div>
@@ -222,80 +210,67 @@ export const IncomePage: React.FC = () => {
         })}
       </div>
 
-      {/* Income Records Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-          <h3 className="font-bold text-sm text-slate-900 dark:text-white">Income History</h3>
-          <span className="text-xs text-slate-400">{incomes.length} records</span>
+      {/* Income History Table */}
+      <div className="surface-card p-6 overflow-hidden">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="font-semibold text-base text-neutral-900 dark:text-white">Income History</h3>
+          <span className="text-xs text-neutral-400">{incomes.length} records</span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-slate-500 text-[10px] font-semibold uppercase">
-                <th className="py-3 px-4">Date</th>
-                <th className="py-3 px-4">Description</th>
-                <th className="py-3 px-4">Source Category</th>
-                <th className="py-3 px-4">Account Credited</th>
-                <th className="py-3 px-4">Method</th>
-                <th className="py-3 px-4 text-right">Amount</th>
-                <th className="py-3 px-4 text-center">Actions</th>
+              <tr className="border-b border-neutral-100 dark:border-neutral-800 text-neutral-400 font-medium">
+                <th className="py-3 px-3 font-medium">Date</th>
+                <th className="py-3 px-3 font-medium">Description</th>
+                <th className="py-3 px-3 font-medium">Source</th>
+                <th className="py-3 px-3 font-medium">Account</th>
+                <th className="py-3 px-3 font-medium">Method</th>
+                <th className="py-3 px-3 font-medium text-right">Amount</th>
+                <th className="py-3 px-3 font-medium text-center">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-medium">
+            <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800/70">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-slate-400">
-                    Loading income records...
-                  </td>
+                  <td colSpan={7} className="py-10 text-center text-neutral-400">Loading income records...</td>
                 </tr>
               ) : incomes.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-slate-400">
-                    No income records found. Add your pocket money or earnings above!
+                  <td colSpan={7} className="py-10 text-center text-neutral-400">
+                    No income records found. Add your pocket money or earnings above.
                   </td>
                 </tr>
               ) : (
                 incomes.map((inc) => {
                   const Icon = getCategoryIcon(inc.category?.icon || 'Wallet');
                   return (
-                    <tr
-                      key={inc.id}
-                      className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition"
-                    >
-                      <td className="py-3 px-4 text-slate-500 whitespace-nowrap">
-                        {formatDate(inc.date)}
-                      </td>
-                      <td className="py-3 px-4 font-semibold text-slate-900 dark:text-white">
-                        {inc.description}
-                      </td>
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">
+                    <tr key={inc.id} className="hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40 transition">
+                      <td className="py-3.5 px-3 text-neutral-500 whitespace-nowrap">{formatDate(inc.date)}</td>
+                      <td className="py-3.5 px-3 font-semibold text-neutral-900 dark:text-white">{inc.description}</td>
+                      <td className="py-3.5 px-3 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 font-medium">
                           <Icon className="w-3 h-3" />
                           <span>{inc.category?.name || 'Inflow'}</span>
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
-                        {inc.account?.name || 'Account'}
-                      </td>
-                      <td className="py-3 px-4 uppercase text-[10px] text-slate-400 font-bold">
-                        {inc.paymentMethod}
-                      </td>
-                      <td className="py-3 px-4 text-right font-bold text-sm text-emerald-600 dark:text-emerald-400">
+                      <td className="py-3.5 px-3 text-neutral-600 dark:text-neutral-400">{inc.account?.name || 'Account'}</td>
+                      <td className="py-3.5 px-3 uppercase text-[10px] text-neutral-400 font-semibold">{inc.paymentMethod}</td>
+                      <td className="py-3.5 px-3 text-right font-bold text-sm text-emerald-600 dark:text-emerald-400">
                         +{formatCurrency(inc.amount)}
                       </td>
-                      <td className="py-3 px-4 text-center whitespace-nowrap">
+                      <td className="py-3.5 px-3 text-center whitespace-nowrap">
                         <div className="flex items-center justify-center gap-1">
                           <button
                             onClick={() => handleOpenModal(inc)}
-                            className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
+                            className="p-1.5 rounded-full text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800"
                             title="Edit"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleDelete(inc.id)}
-                            className="p-1 rounded-lg text-slate-400 hover:text-rose-600"
+                            className="p-1.5 rounded-full text-neutral-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950"
                             title="Delete"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -313,22 +288,19 @@ export const IncomePage: React.FC = () => {
 
       {/* Add / Edit Income Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-          <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="font-bold text-base text-slate-900 dark:text-white">
-                {editingIncome ? 'Edit Income' : 'Record New Income / Pocket Money'}
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="relative w-full max-w-md bg-white dark:bg-[#17181C] rounded-3xl shadow-2xl border border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-800">
+              <h3 className="font-semibold text-base text-neutral-900 dark:text-white">
+                {editingIncome ? 'Edit Income' : 'Record Income / Pocket Money'}
               </h3>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
+              <button onClick={() => setIsModalOpen(false)} className="p-1 rounded-full text-neutral-400 hover:text-neutral-700">
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {error && (
-              <div className="p-3 bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 rounded-xl text-xs flex items-center gap-2">
+              <div className="p-3 bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 rounded-2xl text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -336,9 +308,7 @@ export const IncomePage: React.FC = () => {
 
             <form onSubmit={handleSaveIncome} className="space-y-3 text-xs">
               <div>
-                <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Amount (₹)
-                </label>
+                <label className="block font-medium text-neutral-500 mb-1">Amount (₹)</label>
                 <input
                   type="number"
                   step="0.01"
@@ -346,35 +316,29 @@ export const IncomePage: React.FC = () => {
                   placeholder="e.g. 5000"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-emerald-600 text-base"
+                  className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl font-bold text-base"
                 />
               </div>
 
               <div>
-                <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Income Source Category
-                </label>
+                <label className="block font-medium text-neutral-500 mb-1">Income Source</label>
                 <select
                   value={sourceCatId}
                   onChange={(e) => setSourceCatId(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                  className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                 >
                   {incomeCategories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
+                    <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Deposit Into Account
-                </label>
+                <label className="block font-medium text-neutral-500 mb-1">Deposit Into Account</label>
                 <select
                   value={accountId}
                   onChange={(e) => setAccountId(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                  className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                 >
                   {accounts.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -386,26 +350,21 @@ export const IncomePage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Date Received
-                  </label>
+                  <label className="block font-medium text-neutral-500 mb-1">Date Received</label>
                   <input
                     type="date"
                     required
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                    className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                   />
                 </div>
-
                 <div>
-                  <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Payment Method
-                  </label>
+                  <label className="block font-medium text-neutral-500 mb-1">Payment Method</label>
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                    className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                   >
                     <option value="UPI">UPI</option>
                     <option value="CASH">Cash</option>
@@ -416,15 +375,13 @@ export const IncomePage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Description
-                </label>
+                <label className="block font-medium text-neutral-500 mb-1">Description</label>
                 <input
                   type="text"
-                  placeholder="e.g. Monthly Pocket Money from Parents"
+                  placeholder="e.g. Monthly Pocket Money"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                  className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                 />
               </div>
 
@@ -432,13 +389,13 @@ export const IncomePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="px-4 py-2 rounded-full text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow-md transition"
+                  className="px-5 py-2 bg-[#1F2125] hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 text-white font-semibold rounded-full shadow-sm transition"
                 >
                   Save Income
                 </button>
@@ -448,39 +405,36 @@ export const IncomePage: React.FC = () => {
         </div>
       )}
 
-      {/* Add Custom Source Modal */}
+      {/* Custom Source Modal */}
       {isCustomSourceOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-          <div className="relative w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-            <h3 className="font-bold text-base text-slate-900 dark:text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="relative w-full max-w-sm bg-white dark:bg-[#17181C] rounded-3xl shadow-2xl border border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
+            <h3 className="font-semibold text-base text-neutral-900 dark:text-white">
               Add Custom Income Source
             </h3>
             <form onSubmit={handleCreateCustomSource} className="space-y-3 text-xs">
               <div>
-                <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Source Name
-                </label>
+                <label className="block font-medium text-neutral-500 mb-1">Source Name</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. YouTube AdSense, Dividend, Rent"
+                  placeholder="e.g. Freelance, Dividend, Bonus"
                   value={newSourceName}
                   onChange={(e) => setNewSourceName(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                  className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                 />
               </div>
-
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setIsCustomSourceOpen(false)}
-                  className="px-4 py-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="px-4 py-2 rounded-full text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow-md transition"
+                  className="px-5 py-2 bg-[#1F2125] hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 text-white font-semibold rounded-full shadow-sm transition"
                 >
                   Create Source
                 </button>

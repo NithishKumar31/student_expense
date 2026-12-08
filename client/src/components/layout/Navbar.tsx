@@ -5,11 +5,9 @@ import {
   Sun,
   Moon,
   LogOut,
-  User,
-  CheckCircle2,
   Trash2,
-  ChevronDown,
 } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.js';
 import { useTheme } from '../../context/ThemeContext.js';
 import { apiService } from '../../services/api.js';
@@ -20,14 +18,31 @@ interface NavbarProps {
   onToggleSidebar?: () => void;
 }
 
+const ROUTE_TITLES: Record<string, string> = {
+  '/': 'Dashboard',
+  '/transactions': 'Transactions',
+  '/income': 'Income',
+  '/expenses': 'Expenses',
+  '/accounts': 'Accounts',
+  '/budgets': 'Budgets',
+  '/savings': 'Savings Goals',
+  '/analytics': 'Analytics',
+  '/calendar': 'Calendar',
+  '/ai-assistant': 'AI Assistant',
+  '/settings': 'Settings',
+};
+
 export const Navbar: React.FC<NavbarProps> = ({ onOpenVoiceModal }) => {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const location = useLocation();
 
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
   const [showNotifications, setShowNotifications] = useState<boolean>(false);
   const [showUserMenu, setShowUserMenu] = useState<boolean>(false);
+
+  const pageTitle = ROUTE_TITLES[location.pathname] || 'SmartSpend';
 
   const fetchNotifications = async () => {
     try {
@@ -43,7 +58,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenVoiceModal }) => {
 
   useEffect(() => {
     fetchNotifications();
-    const interval = setInterval(fetchNotifications, 60000); // 1-min polling
+    const interval = setInterval(fetchNotifications, 60000);
     return () => clearInterval(interval);
   }, []);
 
@@ -68,70 +83,62 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenVoiceModal }) => {
   };
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors duration-200">
-      <div className="flex items-center justify-between h-full px-4 sm:px-6">
-        {/* Left: Mobile Title or Search placeholder */}
+    <header className="sticky top-0 z-30 h-20 bg-[#F3F4F6]/90 dark:bg-[#0D0E11]/90 backdrop-blur-md transition-colors duration-200">
+      <div className="flex items-center justify-between h-full px-4 sm:px-8 max-w-7xl mx-auto">
+        {/* Left: Dynamic Page Title */}
         <div className="flex items-center gap-3">
-          <div className="md:hidden flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-sm shadow-sm">
-              S
-            </div>
-            <span className="font-bold text-slate-900 dark:text-white tracking-tight">SmartSpend</span>
+          <div className="md:hidden w-8 h-8 rounded-xl bg-carbon-card text-white flex items-center justify-center font-extrabold text-sm">
+            S
           </div>
-          <div className="hidden md:block">
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-800/50">
-              Live Financial System
-            </span>
-          </div>
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-neutral-900 dark:text-white">
+            {pageTitle}
+          </h1>
         </div>
 
-        {/* Right: Actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Global Voice Input Button */}
+        {/* Right: Circular Icon Controls */}
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          {/* Voice Entry Pill */}
           <button
             onClick={onOpenVoiceModal}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-medium rounded-xl shadow-sm transition-all hover:scale-105"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-[#1F2125] hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 text-xs font-semibold rounded-full shadow-sm transition active:scale-95"
             title="Log expense with voice"
           >
-            <Mic className="w-4 h-4 animate-pulse" />
-            <span className="hidden sm:inline">Voice Entry</span>
+            <Mic className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">Voice</span>
           </button>
 
-          {/* Theme Toggle Button */}
+          {/* Theme Toggle */}
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            className="w-9 h-9 rounded-full bg-white dark:bg-[#17181C] border border-neutral-200/80 dark:border-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.03)] flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition"
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
             {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
           </button>
 
-          {/* Notifications Dropdown */}
+          {/* Notifications Bell */}
           <div className="relative">
             <button
               onClick={() => {
                 setShowNotifications(!showNotifications);
                 setShowUserMenu(false);
               }}
-              className="relative p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+              className="relative w-9 h-9 rounded-full bg-white dark:bg-[#17181C] border border-neutral-200/80 dark:border-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.03)] flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition"
               title="Notifications"
             >
               <Bell className="w-4 h-4" />
               {unreadCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900 animate-ping" />
-              )}
-              {unreadCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500" />
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-[#17181C]" />
               )}
             </button>
 
             {showNotifications && (
-              <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 py-3 z-50 animate-fadeIn">
-                <div className="flex items-center justify-between px-4 pb-2 border-b border-slate-100 dark:border-slate-800">
+              <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-[#17181C] rounded-2xl shadow-xl border border-neutral-200 dark:border-neutral-800 py-3 z-50">
+                <div className="flex items-center justify-between px-4 pb-2 border-b border-neutral-100 dark:border-neutral-800">
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-sm text-slate-900 dark:text-white">Notifications</span>
+                    <span className="font-semibold text-sm text-neutral-900 dark:text-white">Notifications</span>
                     {unreadCount > 0 && (
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-medium">
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-semibold">
                         {unreadCount} new
                       </span>
                     )}
@@ -139,13 +146,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenVoiceModal }) => {
                   <div className="flex items-center gap-2 text-xs">
                     <button
                       onClick={handleMarkAllRead}
-                      className="text-emerald-600 hover:underline dark:text-emerald-400"
+                      className="text-neutral-700 hover:underline dark:text-neutral-300 font-medium"
                     >
                       Mark all read
                     </button>
                     <button
                       onClick={handleClearNotifications}
-                      className="text-slate-400 hover:text-rose-500 transition"
+                      className="text-neutral-400 hover:text-rose-500 transition"
                       title="Clear all"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -153,9 +160,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenVoiceModal }) => {
                   </div>
                 </div>
 
-                <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/60">
+                <div className="max-h-72 overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-800/60">
                   {notifications.length === 0 ? (
-                    <div className="p-6 text-center text-xs text-slate-400">
+                    <div className="p-6 text-center text-xs text-neutral-400">
                       No notifications yet. You're all caught up!
                     </div>
                   ) : (
@@ -163,14 +170,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenVoiceModal }) => {
                       <div
                         key={n.id}
                         className={`p-3 text-xs transition ${
-                          n.isRead
-                            ? 'opacity-70 bg-transparent'
-                            : 'bg-emerald-50/40 dark:bg-emerald-950/20 font-medium'
+                          n.isRead ? 'opacity-70' : 'bg-neutral-50 dark:bg-neutral-800/40 font-medium'
                         }`}
                       >
-                        <p className="font-semibold text-slate-900 dark:text-slate-100">{n.title}</p>
-                        <p className="text-slate-500 dark:text-slate-400 mt-0.5">{n.message}</p>
-                        <p className="text-[10px] text-slate-400 mt-1">
+                        <p className="font-semibold text-neutral-900 dark:text-neutral-100">{n.title}</p>
+                        <p className="text-neutral-500 dark:text-neutral-400 mt-0.5">{n.message}</p>
+                        <p className="text-[10px] text-neutral-400 mt-1">
                           {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </p>
                       </div>
@@ -181,29 +186,24 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenVoiceModal }) => {
             )}
           </div>
 
-          {/* User Profile Menu */}
+          {/* Circular User Avatar */}
           <div className="relative">
             <button
               onClick={() => {
                 setShowUserMenu(!showUserMenu);
                 setShowNotifications(false);
               }}
-              className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+              className="w-9 h-9 rounded-full bg-[#1F2125] dark:bg-white text-white dark:text-neutral-950 flex items-center justify-center font-bold text-xs shadow-sm ring-2 ring-white dark:ring-neutral-800 transition hover:scale-105"
+              title={user?.name || 'Profile'}
             >
-              <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-400 text-white flex items-center justify-center font-bold text-xs shadow-sm">
-                {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
-              </div>
-              <span className="hidden sm:inline text-xs font-medium text-slate-700 dark:text-slate-300 max-w-[100px] truncate">
-                {user?.name || 'Account'}
-              </span>
-              <ChevronDown className="w-3 h-3 text-slate-400 hidden sm:inline" />
+              {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
             </button>
 
             {showUserMenu && (
-              <div className="absolute right-0 mt-2 w-52 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 py-2 z-50 animate-fadeIn">
-                <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-800">
-                  <p className="font-semibold text-xs text-slate-900 dark:text-white truncate">{user?.name}</p>
-                  <p className="text-[11px] text-slate-400 truncate">{user?.email}</p>
+              <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#17181C] rounded-2xl shadow-xl border border-neutral-200 dark:border-neutral-800 py-2 z-50">
+                <div className="px-4 py-2.5 border-b border-neutral-100 dark:border-neutral-800">
+                  <p className="font-semibold text-xs text-neutral-900 dark:text-white truncate">{user?.name}</p>
+                  <p className="text-[11px] text-neutral-400 truncate">{user?.email}</p>
                 </div>
                 <div className="py-1">
                   <button

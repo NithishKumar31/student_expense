@@ -354,18 +354,20 @@ export async function deleteTransaction(req: Request, res: Response): Promise<vo
             where: { id: account.id },
             data: { balance: roundMoney(account.balance - existing.amount) },
           });
-        } else if (existing.type === 'TRANSFER' && existing.destinationAccountId) {
-          // Revert transfer
-          const dest = await tx.account.findUnique({ where: { id: existing.destinationAccountId } });
+        } else if (existing.type === 'TRANSFER') {
+          // Revert transfer (both account-to-account transfers and savings goal contributions)
           await tx.account.update({
             where: { id: account.id },
             data: { balance: roundMoney(account.balance + existing.amount) },
           });
-          if (dest) {
-            await tx.account.update({
-              where: { id: dest.id },
-              data: { balance: roundMoney(dest.balance - existing.amount) },
-            });
+          if (existing.destinationAccountId) {
+            const dest = await tx.account.findUnique({ where: { id: existing.destinationAccountId } });
+            if (dest) {
+              await tx.account.update({
+                where: { id: dest.id },
+                data: { balance: roundMoney(dest.balance - existing.amount) },
+              });
+            }
           }
         }
       }

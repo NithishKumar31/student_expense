@@ -6,7 +6,6 @@ import {
   Check,
   X,
   AlertCircle,
-  HelpCircle,
   ArrowRight,
   ShieldAlert,
 } from 'lucide-react';
@@ -35,7 +34,6 @@ export const VoiceExpenseModal: React.FC<VoiceExpenseModalProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [smartTip, setSmartTip] = useState<string | null>(null);
 
-  // Editable preview form states
   const [type, setType] = useState<'EXPENSE' | 'INCOME'>('EXPENSE');
   const [amount, setAmount] = useState<number | string>('');
   const [categoryId, setCategoryId] = useState<string>('');
@@ -44,7 +42,6 @@ export const VoiceExpenseModal: React.FC<VoiceExpenseModalProps> = ({
   const [description, setDescription] = useState<string>('');
   const [paymentMethod, setPaymentMethod] = useState<string>('CASH');
   const [isNecessary, setIsNecessary] = useState<boolean>(true);
-  const [notes, setNotes] = useState<string>('');
 
   const recognitionRef = useRef<any>(null);
 
@@ -55,7 +52,6 @@ export const VoiceExpenseModal: React.FC<VoiceExpenseModalProps> = ({
       setError(null);
       setSmartTip(null);
 
-      // Check for Web Speech API support
       const SpeechRecognition =
         (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
 
@@ -63,7 +59,7 @@ export const VoiceExpenseModal: React.FC<VoiceExpenseModalProps> = ({
         const recognition = new SpeechRecognition();
         recognition.continuous = false;
         recognition.interimResults = false;
-        recognition.lang = 'en-IN'; // Indian English support for INR terms
+        recognition.lang = 'en-IN';
 
         recognition.onstart = () => {
           setIsListening(true);
@@ -78,7 +74,6 @@ export const VoiceExpenseModal: React.FC<VoiceExpenseModalProps> = ({
         };
 
         recognition.onerror = (event: any) => {
-          console.warn('Speech recognition error:', event.error);
           setIsListening(false);
           if (event.error === 'not-allowed') {
             setError('Microphone access was denied. You can type your command below.');
@@ -87,16 +82,11 @@ export const VoiceExpenseModal: React.FC<VoiceExpenseModalProps> = ({
           }
         };
 
-        recognition.onend = () => {
-          setIsListening(false);
-        };
-
+        recognition.onend = () => setIsListening(false);
         recognitionRef.current = recognition;
       }
-    } else {
-      if (recognitionRef.current && isListening) {
-        recognitionRef.current.stop();
-      }
+    } else if (recognitionRef.current && isListening) {
+      recognitionRef.current.stop();
     }
   }, [isOpen]);
 
@@ -106,7 +96,7 @@ export const VoiceExpenseModal: React.FC<VoiceExpenseModalProps> = ({
     if (recognitionRef.current) {
       try {
         recognitionRef.current.start();
-      } catch (e) {
+      } catch {
         recognitionRef.current.stop();
         setTimeout(() => recognitionRef.current?.start(), 200);
       }
@@ -116,9 +106,7 @@ export const VoiceExpenseModal: React.FC<VoiceExpenseModalProps> = ({
   };
 
   const stopListening = () => {
-    if (recognitionRef.current) {
-      recognitionRef.current.stop();
-    }
+    recognitionRef.current?.stop();
     setIsListening(false);
   };
 
@@ -168,7 +156,7 @@ export const VoiceExpenseModal: React.FC<VoiceExpenseModalProps> = ({
         description: description || `${type} Entry`,
         paymentMethod,
         isNecessary,
-        notes: notes || null,
+        notes: null,
       };
 
       const res = await apiService.createTransaction(payload);
@@ -192,63 +180,62 @@ export const VoiceExpenseModal: React.FC<VoiceExpenseModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+      <div className="relative w-full max-w-lg bg-white dark:bg-[#17181C] rounded-3xl shadow-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
-          <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-semibold text-lg">
-            <Sparkles className="w-5 h-5" />
+        <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-100 dark:border-neutral-800">
+          <div className="flex items-center gap-2 text-neutral-900 dark:text-white font-semibold text-base">
+            <Sparkles className="w-4 h-4" />
             <span>Voice Expense Entry</span>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition"
+            className="p-1.5 rounded-full text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Content Body */}
-        <div className="p-6 space-y-6">
+        {/* Body */}
+        <div className="p-6 space-y-5">
           {smartTip && (
-            <div className="p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl text-emerald-800 dark:text-emerald-300 text-sm flex items-start gap-3 animate-slideDown">
-              <Sparkles className="w-5 h-5 shrink-0 mt-0.5" />
+            <div className="p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl text-emerald-800 dark:text-emerald-300 text-xs flex items-start gap-3">
+              <Sparkles className="w-4 h-4 shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium">Transaction Saved!</p>
-                <p className="mt-1 text-xs opacity-90">{smartTip}</p>
+                <p className="font-semibold">Transaction Saved!</p>
+                <p className="mt-1 opacity-90">{smartTip}</p>
               </div>
             </div>
           )}
 
           {error && (
-            <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-xl text-rose-700 dark:text-rose-300 text-sm flex items-center gap-2">
+            <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-2xl text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          {/* Voice Mic Section */}
-          <div className="flex flex-col items-center justify-center text-center p-6 bg-slate-50 dark:bg-slate-800/30 rounded-2xl border border-slate-100 dark:border-slate-800/80">
+          {/* Voice Mic Card */}
+          <div className="flex flex-col items-center justify-center text-center p-6 bg-[#F3F4F6] dark:bg-neutral-900/60 rounded-2xl border border-neutral-200/70 dark:border-neutral-800">
             <button
               onClick={isListening ? stopListening : startListening}
-              className={`relative flex items-center justify-center w-20 h-20 rounded-full transition-all duration-300 shadow-lg ${
+              className={`flex items-center justify-center w-16 h-16 rounded-full transition-all duration-300 shadow-md ${
                 isListening
                   ? 'bg-rose-500 text-white animate-pulse ring-8 ring-rose-500/20'
-                  : 'bg-emerald-600 hover:bg-emerald-500 text-white hover:scale-105'
+                  : 'bg-[#1F2125] hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 text-white hover:scale-105'
               }`}
             >
-              {isListening ? <MicOff className="w-8 h-8" /> : <Mic className="w-8 h-8" />}
+              {isListening ? <MicOff className="w-7 h-7" /> : <Mic className="w-7 h-7" />}
             </button>
 
-            <p className="mt-4 font-medium text-slate-800 dark:text-slate-200">
+            <p className="mt-4 font-semibold text-sm text-neutral-900 dark:text-white">
               {isListening ? 'Listening... Speak clearly now' : 'Tap microphone and speak'}
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              e.g., <span className="italic">"I spent 150 rupees on food today"</span> or{' '}
-              <span className="italic">"Received 5000 pocket money yesterday"</span>
+            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
+              e.g., <span className="italic">"I spent 150 rupees on food today"</span>
             </p>
 
-            {/* Manual text input fallback */}
+            {/* Text fallback */}
             <div className="w-full mt-4 flex items-center gap-2">
               <input
                 type="text"
@@ -256,13 +243,13 @@ export const VoiceExpenseModal: React.FC<VoiceExpenseModalProps> = ({
                 value={transcript}
                 onChange={(e) => setTranscript(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleProcessVoice(transcript)}
-                className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-4 py-2 text-xs bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white border border-neutral-200 dark:border-neutral-700 rounded-full focus:outline-none focus:ring-2 focus:ring-neutral-900/20"
               />
               <button
                 type="button"
                 onClick={() => handleProcessVoice(transcript)}
                 disabled={isProcessing || !transcript.trim()}
-                className="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold rounded-xl flex items-center gap-1 transition"
+                className="px-4 py-2 bg-[#1F2125] hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 disabled:opacity-40 text-white text-xs font-semibold rounded-full flex items-center gap-1 transition"
               >
                 <span>Parse</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -270,75 +257,61 @@ export const VoiceExpenseModal: React.FC<VoiceExpenseModalProps> = ({
             </div>
           </div>
 
-          {/* Transaction Preview & Confirmation Section */}
+          {/* Preview Section */}
           {previewData && (
-            <div className="space-y-4 pt-2 border-t border-slate-100 dark:border-slate-800 animate-fadeIn">
+            <div className="space-y-4 pt-3 border-t border-neutral-100 dark:border-neutral-800">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                  Step 2: Review & Edit Preview
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                  Review & Edit Preview
                 </span>
-                <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
                   Requires Confirmation
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                {/* Type Selection */}
+              <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Type
-                  </label>
+                  <label className="block font-medium text-neutral-500 mb-1">Type</label>
                   <select
                     value={type}
                     onChange={(e) => setType(e.target.value as any)}
-                    className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                   >
                     <option value="EXPENSE">Expense</option>
                     <option value="INCOME">Income</option>
                   </select>
                 </div>
 
-                {/* Amount */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Amount (₹)
-                  </label>
+                  <label className="block font-medium text-neutral-500 mb-1">Amount (₹)</label>
                   <input
                     type="number"
                     step="0.01"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold text-emerald-600 dark:text-emerald-400"
+                    className="w-full px-3 py-2 bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl font-bold"
                   />
                 </div>
 
-                {/* Category */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Category
-                  </label>
+                  <label className="block font-medium text-neutral-500 mb-1">Category</label>
                   <select
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
-                    className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                   >
                     {categories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
+                      <option key={c.id} value={c.id}>{c.name}</option>
                     ))}
                   </select>
                 </div>
 
-                {/* Account */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Account
-                  </label>
+                  <label className="block font-medium text-neutral-500 mb-1">Account</label>
                   <select
                     value={accountId}
                     onChange={(e) => setAccountId(e.target.value)}
-                    className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                   >
                     {accounts.map((a) => (
                       <option key={a.id} value={a.id}>
@@ -348,28 +321,22 @@ export const VoiceExpenseModal: React.FC<VoiceExpenseModalProps> = ({
                   </select>
                 </div>
 
-                {/* Date */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Date
-                  </label>
+                  <label className="block font-medium text-neutral-500 mb-1">Date</label>
                   <input
                     type="date"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                   />
                 </div>
 
-                {/* Payment Method */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Payment Method
-                  </label>
+                  <label className="block font-medium text-neutral-500 mb-1">Payment Method</label>
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                   >
                     <option value="CASH">Cash</option>
                     <option value="UPI">UPI</option>
@@ -379,40 +346,28 @@ export const VoiceExpenseModal: React.FC<VoiceExpenseModalProps> = ({
                 </div>
               </div>
 
-              {/* Description */}
-              <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Description
-                </label>
+              <div className="text-xs">
+                <label className="block font-medium text-neutral-500 mb-1">Description</label>
                 <input
                   type="text"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-3 py-2 bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                 />
               </div>
 
-              {/* Necessary vs Unnecessary toggle */}
               {type === 'EXPENSE' && (
-                <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
-                  <div className="flex items-center gap-2">
-                    <ShieldAlert
-                      className={`w-4 h-4 ${
-                        isNecessary ? 'text-emerald-500' : 'text-amber-500'
-                      }`}
-                    />
-                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                      Spending Classification:
-                    </span>
+                <div className="flex items-center justify-between p-3 bg-neutral-50 dark:bg-neutral-800/60 rounded-xl text-xs">
+                  <div className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 font-medium">
+                    <ShieldAlert className="w-4 h-4 text-neutral-500" />
+                    <span>Classification:</span>
                   </div>
-                  <div className="flex items-center gap-1 bg-slate-200 dark:bg-slate-700 p-0.5 rounded-lg text-xs">
+                  <div className="flex items-center gap-1 bg-neutral-200 dark:bg-neutral-700 p-0.5 rounded-full">
                     <button
                       type="button"
                       onClick={() => setIsNecessary(true)}
-                      className={`px-3 py-1 rounded-md font-medium transition ${
-                        isNecessary
-                          ? 'bg-emerald-600 text-white shadow-sm'
-                          : 'text-slate-600 dark:text-slate-300'
+                      className={`px-3 py-1 rounded-full font-medium transition ${
+                        isNecessary ? 'bg-[#1F2125] text-white' : 'text-neutral-600 dark:text-neutral-300'
                       }`}
                     >
                       Necessary
@@ -420,10 +375,8 @@ export const VoiceExpenseModal: React.FC<VoiceExpenseModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsNecessary(false)}
-                      className={`px-3 py-1 rounded-md font-medium transition ${
-                        !isNecessary
-                          ? 'bg-amber-600 text-white shadow-sm'
-                          : 'text-slate-600 dark:text-slate-300'
+                      className={`px-3 py-1 rounded-full font-medium transition ${
+                        !isNecessary ? 'bg-[#1F2125] text-white' : 'text-neutral-600 dark:text-neutral-300'
                       }`}
                     >
                       Unnecessary
@@ -432,21 +385,20 @@ export const VoiceExpenseModal: React.FC<VoiceExpenseModalProps> = ({
                 </div>
               )}
 
-              {/* Confirmation Action Buttons */}
-              <div className="flex items-center justify-end gap-3 pt-3">
+              <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setPreviewData(null)}
-                  className="px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
+                  className="px-4 py-2 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition"
                 >
                   Discard
                 </button>
                 <button
                   type="button"
                   onClick={handleConfirmSave}
-                  className="px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-xl shadow-md transition flex items-center gap-2"
+                  className="px-5 py-2 text-xs font-semibold text-white dark:text-neutral-950 bg-[#1F2125] hover:bg-neutral-800 dark:bg-white rounded-full shadow-sm transition flex items-center gap-1.5"
                 >
-                  <Check className="w-4 h-4" />
+                  <Check className="w-3.5 h-3.5" />
                   <span>Confirm & Save</span>
                 </button>
               </div>

@@ -5,14 +5,11 @@ import {
   PiggyBank,
   Plus,
   ArrowLeftRight,
-  TrendingUp,
-  TrendingDown,
   Trash2,
   Edit2,
   History,
   AlertCircle,
   X,
-  CheckCircle2,
   ShieldCheck,
 } from 'lucide-react';
 import { apiService } from '../services/api.js';
@@ -24,7 +21,6 @@ export const AccountsPage: React.FC = () => {
   const [totalBalance, setTotalBalance] = useState<number>(0);
   const [loading, setLoading] = useState(true);
 
-  // Transfer Modal State
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const [sourceAccountId, setSourceAccountId] = useState('');
   const [destinationAccountId, setDestinationAccountId] = useState('');
@@ -32,17 +28,15 @@ export const AccountsPage: React.FC = () => {
   const [transferDesc, setTransferDesc] = useState('');
   const [transferError, setTransferError] = useState<string | null>(null);
 
-  // Create / Edit Account Modal State
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
   const [editingAccount, setEditingAccount] = useState<Account | null>(null);
   const [accountName, setAccountName] = useState('');
   const [accountType, setAccountType] = useState<'CASH' | 'BANK' | 'SAVINGS' | 'WALLET' | 'OTHER'>('BANK');
   const [initialBalance, setInitialBalance] = useState('');
-  const [accountColor, setAccountColor] = useState('#10b981');
+  const [accountColor, setAccountColor] = useState('#1F2125');
   const [isDefault, setIsDefault] = useState(false);
   const [accountError, setAccountError] = useState<string | null>(null);
 
-  // History Drawer State
   const [selectedHistoryAccount, setSelectedHistoryAccount] = useState<Account | null>(null);
   const [historyTransactions, setHistoryTransactions] = useState<Transaction[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
@@ -129,7 +123,7 @@ export const AccountsPage: React.FC = () => {
       setAccountName('');
       setAccountType('BANK');
       setInitialBalance('0');
-      setAccountColor('#10b981');
+      setAccountColor('#1F2125');
       setIsDefault(false);
     }
     setAccountError(null);
@@ -198,51 +192,51 @@ export const AccountsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 animate-fadeIn pb-12">
-      {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white p-6 rounded-3xl shadow-xl">
+    <div className="space-y-5 pb-12">
+      {/* Carbon Hero Banner */}
+      <div className="bg-carbon-card text-white p-6 rounded-3xl shadow-lg border border-neutral-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-950/60 border border-blue-600 text-blue-300">
+          <span className="text-[11px] font-medium px-3 py-1 rounded-full bg-white/10 text-neutral-300">
             Multi-Account Balance Management
           </span>
-          <h1 className="text-2xl sm:text-3xl font-black mt-2">
-            Net Worth: {formatCurrency(totalBalance)}
-          </h1>
-          <p className="text-xs text-blue-100 mt-1">
-            Maintain independent balances for Cash, Bank, and Savings with atomic reconciliation.
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mt-3">
+            {formatCurrency(totalBalance)}
+          </h2>
+          <p className="text-xs text-neutral-300 mt-1">
+            Net worth across {accounts.length} active accounts
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handleOpenTransfer}
-            className="flex items-center gap-1.5 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs rounded-xl transition"
+            className="flex items-center gap-1.5 px-4 py-2 bg-white/10 hover:bg-white/20 text-white font-medium text-xs rounded-full transition"
           >
-            <ArrowLeftRight className="w-4 h-4 text-emerald-400" />
+            <ArrowLeftRight className="w-3.5 h-3.5" />
             <span>Transfer Money</span>
           </button>
           <button
             onClick={() => handleOpenAccountModal()}
-            className="flex items-center gap-1.5 px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl shadow-lg transition active:scale-95"
+            className="flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-neutral-200 text-neutral-950 font-semibold text-xs rounded-full shadow-sm transition active:scale-95"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Add Account</span>
           </button>
         </div>
       </div>
 
-      {/* Accounting Compliance Rule Banner */}
-      <div className="p-3 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 rounded-2xl flex items-center gap-2.5 text-xs text-blue-800 dark:text-blue-300">
-        <ShieldCheck className="w-4 h-4 text-blue-500 shrink-0" />
+      {/* Double-Entry Integrity Notice */}
+      <div className="surface-card p-3.5 flex items-center gap-2.5 text-xs text-neutral-600 dark:text-neutral-300">
+        <ShieldCheck className="w-4 h-4 text-neutral-900 dark:text-white shrink-0" />
         <span>
           <strong>Double-Entry Integrity:</strong> Inter-account transfers update source and destination balances atomically without inflating income or expense totals.
         </span>
       </div>
 
-      {/* Account Cards Grid */}
+      {/* Account Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {loading ? (
-          <p className="col-span-3 text-center py-10 text-slate-400">Loading accounts...</p>
+          <p className="col-span-3 text-center py-10 text-neutral-400">Loading accounts...</p>
         ) : (
           accounts.map((acc) => {
             const isCash = acc.type === 'CASH';
@@ -251,20 +245,12 @@ export const AccountsPage: React.FC = () => {
             return (
               <div
                 key={acc.id}
-                className="p-5 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between relative overflow-hidden group"
+                className="surface-card p-5 flex flex-col justify-between group"
               >
-                <div
-                  className="absolute top-0 left-0 right-0 h-1.5"
-                  style={{ backgroundColor: acc.color }}
-                />
-
                 <div>
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <div
-                        className="w-8 h-8 rounded-xl flex items-center justify-center text-white font-bold"
-                        style={{ backgroundColor: acc.color }}
-                      >
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-2xl bg-[#1F2125] dark:bg-neutral-800 text-white flex items-center justify-center">
                         {isCash ? (
                           <Wallet className="w-4 h-4" />
                         ) : isSavings ? (
@@ -274,31 +260,31 @@ export const AccountsPage: React.FC = () => {
                         )}
                       </div>
                       <div>
-                        <h4 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <h4 className="font-semibold text-sm text-neutral-900 dark:text-white flex items-center gap-1.5">
                           {acc.name}
                           {acc.isDefault && (
-                            <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 font-semibold">
                               Default
                             </span>
                           )}
                         </h4>
-                        <span className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">
+                        <span className="text-[10px] text-neutral-400 uppercase tracking-wider font-medium">
                           {acc.type}
                         </span>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition">
+                    <div className="flex items-center gap-1 opacity-75 group-hover:opacity-100 transition">
                       <button
                         onClick={() => handleOpenAccountModal(acc)}
-                        className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
+                        className="p-1.5 rounded-full text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800"
                         title="Edit"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => handleDeleteAccount(acc.id)}
-                        className="p-1 rounded-lg text-slate-400 hover:text-rose-600"
+                        className="p-1.5 rounded-full text-neutral-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950"
                         title="Delete"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -307,20 +293,20 @@ export const AccountsPage: React.FC = () => {
                   </div>
 
                   <div className="mt-6">
-                    <span className="text-xs text-slate-400 font-medium">Available Balance</span>
-                    <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight mt-0.5">
+                    <span className="text-xs text-neutral-400 font-medium">Available Balance</span>
+                    <p className="text-2xl font-bold text-neutral-950 dark:text-white tracking-tight mt-0.5">
                       {formatCurrency(acc.balance)}
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-                  <span className="text-slate-400">
+                <div className="mt-5 pt-3 border-t border-neutral-100 dark:border-neutral-800 flex items-center justify-between text-xs">
+                  <span className="text-neutral-400">
                     {acc._count?.transactions || 0} linked transactions
                   </span>
                   <button
                     onClick={() => handleViewHistory(acc)}
-                    className="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-1"
+                    className="text-neutral-900 dark:text-white font-semibold hover:underline flex items-center gap-1"
                   >
                     <History className="w-3.5 h-3.5" />
                     <span>History</span>
@@ -332,25 +318,22 @@ export const AccountsPage: React.FC = () => {
         )}
       </div>
 
-      {/* Inter-Account Transfer Modal */}
+      {/* Transfer Modal */}
       {isTransferModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-          <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-2 text-emerald-600 font-bold">
-                <ArrowLeftRight className="w-5 h-5" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="relative w-full max-w-md bg-white dark:bg-[#17181C] rounded-3xl shadow-2xl border border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-800">
+              <div className="flex items-center gap-2 text-neutral-900 dark:text-white font-semibold">
+                <ArrowLeftRight className="w-4 h-4" />
                 <span>Inter-Account Transfer</span>
               </div>
-              <button
-                onClick={() => setIsTransferModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
+              <button onClick={() => setIsTransferModalOpen(false)} className="p-1 rounded-full text-neutral-400 hover:text-neutral-700">
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {transferError && (
-              <div className="p-3 bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 rounded-xl text-xs flex items-center gap-2">
+              <div className="p-3 bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 rounded-2xl text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{transferError}</span>
               </div>
@@ -358,9 +341,7 @@ export const AccountsPage: React.FC = () => {
 
             <form onSubmit={handleExecuteTransfer} className="space-y-4 text-xs">
               <div>
-                <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Transfer Amount (₹)
-                </label>
+                <label className="block font-medium text-neutral-500 mb-1">Transfer Amount (₹)</label>
                 <input
                   type="number"
                   step="0.01"
@@ -368,19 +349,17 @@ export const AccountsPage: React.FC = () => {
                   placeholder="e.g. 1000"
                   value={transferAmount}
                   onChange={(e) => setTransferAmount(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-emerald-600 text-lg"
+                  className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl font-bold text-lg"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    From Account
-                  </label>
+                  <label className="block font-medium text-neutral-500 mb-1">From Account</label>
                   <select
                     value={sourceAccountId}
                     onChange={(e) => setSourceAccountId(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                    className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                   >
                     {accounts.map((a) => (
                       <option key={a.id} value={a.id}>
@@ -391,13 +370,11 @@ export const AccountsPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    To Account
-                  </label>
+                  <label className="block font-medium text-neutral-500 mb-1">To Account</label>
                   <select
                     value={destinationAccountId}
                     onChange={(e) => setDestinationAccountId(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                    className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                   >
                     {accounts.map((a) => (
                       <option key={a.id} value={a.id}>
@@ -409,29 +386,27 @@ export const AccountsPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Description / Reason
-                </label>
+                <label className="block font-medium text-neutral-500 mb-1">Description / Reason</label>
                 <input
                   type="text"
-                  placeholder="e.g. ATM cash withdrawal or wallet reload"
+                  placeholder="e.g. ATM cash withdrawal"
                   value={transferDesc}
                   onChange={(e) => setTransferDesc(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                  className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3">
+              <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setIsTransferModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="px-4 py-2 rounded-full text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow-md transition"
+                  className="px-5 py-2 bg-[#1F2125] hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 text-white font-semibold rounded-full shadow-sm transition"
                 >
                   Execute Transfer
                 </button>
@@ -441,24 +416,21 @@ export const AccountsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Create / Edit Account Modal */}
+      {/* Account Create / Edit Modal */}
       {isAccountModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-          <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="font-bold text-base text-slate-900 dark:text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="relative w-full max-w-md bg-white dark:bg-[#17181C] rounded-3xl shadow-2xl border border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-800">
+              <h3 className="font-semibold text-base text-neutral-900 dark:text-white">
                 {editingAccount ? 'Edit Account' : 'Add New Account'}
               </h3>
-              <button
-                onClick={() => setIsAccountModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
+              <button onClick={() => setIsAccountModalOpen(false)} className="p-1 rounded-full text-neutral-400 hover:text-neutral-700">
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {accountError && (
-              <div className="p-3 bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 rounded-xl text-xs flex items-center gap-2">
+              <div className="p-3 bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 rounded-2xl text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{accountError}</span>
               </div>
@@ -466,28 +438,24 @@ export const AccountsPage: React.FC = () => {
 
             <form onSubmit={handleSaveAccount} className="space-y-3 text-xs">
               <div>
-                <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Account Name
-                </label>
+                <label className="block font-medium text-neutral-500 mb-1">Account Name</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. State Bank of India, Paytm Wallet"
                   value={accountName}
                   onChange={(e) => setAccountName(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                  className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Account Type
-                  </label>
+                  <label className="block font-medium text-neutral-500 mb-1">Account Type</label>
                   <select
                     value={accountType}
                     onChange={(e) => setAccountType(e.target.value as any)}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                    className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl"
                   >
                     <option value="BANK">Bank Account</option>
                     <option value="CASH">Cash</option>
@@ -499,39 +467,16 @@ export const AccountsPage: React.FC = () => {
 
                 {!editingAccount && (
                   <div>
-                    <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                      Initial Balance (₹)
-                    </label>
+                    <label className="block font-medium text-neutral-500 mb-1">Initial Balance (₹)</label>
                     <input
                       type="number"
                       step="0.01"
                       value={initialBalance}
                       onChange={(e) => setInitialBalance(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold"
+                      className="w-full px-3 py-2 bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl font-bold"
                     />
                   </div>
                 )}
-              </div>
-
-              <div>
-                <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Card Accent Color
-                </label>
-                <div className="flex items-center gap-2">
-                  {['#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#06b6d4', '#64748b'].map(
-                    (color) => (
-                      <button
-                        key={color}
-                        type="button"
-                        onClick={() => setAccountColor(color)}
-                        className={`w-6 h-6 rounded-full transition ${
-                          accountColor === color ? 'ring-2 ring-offset-2 ring-emerald-500 scale-110' : ''
-                        }`}
-                        style={{ backgroundColor: color }}
-                      />
-                    )
-                  )}
-                </div>
               </div>
 
               <div className="flex items-center gap-2 pt-2">
@@ -540,9 +485,9 @@ export const AccountsPage: React.FC = () => {
                   id="defaultCheck"
                   checked={isDefault}
                   onChange={(e) => setIsDefault(e.target.checked)}
-                  className="rounded text-emerald-600"
+                  className="rounded text-neutral-900"
                 />
-                <label htmlFor="defaultCheck" className="text-slate-700 dark:text-slate-300 font-medium">
+                <label htmlFor="defaultCheck" className="text-neutral-700 dark:text-neutral-300 font-medium">
                   Set as default account for transactions
                 </label>
               </div>
@@ -551,13 +496,13 @@ export const AccountsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsAccountModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="px-4 py-2 rounded-full text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow-md transition"
+                  className="px-5 py-2 bg-[#1F2125] hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 text-white font-semibold rounded-full shadow-sm transition"
                 >
                   Save Account
                 </button>
@@ -567,55 +512,43 @@ export const AccountsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Account History Modal */}
+      {/* History Modal */}
       {selectedHistoryAccount && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-          <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 max-h-[85vh] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="relative w-full max-w-2xl bg-white dark:bg-[#17181C] rounded-3xl shadow-2xl border border-neutral-200 dark:border-neutral-800 p-6 space-y-4 max-h-[85vh] flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-800">
               <div>
-                <h3 className="font-bold text-base text-slate-900 dark:text-white">
+                <h3 className="font-semibold text-base text-neutral-900 dark:text-white">
                   {selectedHistoryAccount.name} — Transaction History
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-neutral-400">
                   Current balance: {formatCurrency(selectedHistoryAccount.balance)}
                 </p>
               </div>
-              <button
-                onClick={() => setSelectedHistoryAccount(null)}
-                className="p-1 text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
+              <button onClick={() => setSelectedHistoryAccount(null)} className="p-1 rounded-full text-neutral-400 hover:text-neutral-700">
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+            <div className="flex-1 overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-800 text-xs">
               {historyLoading ? (
-                <p className="py-8 text-center text-slate-400">Loading history...</p>
+                <p className="py-8 text-center text-neutral-400">Loading history...</p>
               ) : historyTransactions.length === 0 ? (
-                <p className="py-8 text-center text-slate-400">No transactions for this account.</p>
+                <p className="py-8 text-center text-neutral-400">No transactions for this account.</p>
               ) : (
                 historyTransactions.map((tx) => {
                   const isExpense = tx.type === 'EXPENSE';
                   const isIncome = tx.type === 'INCOME';
-                  const isTransfer = tx.type === 'TRANSFER';
 
                   return (
-                    <div key={tx.id} className="py-2.5 flex items-center justify-between">
+                    <div key={tx.id} className="py-3 flex items-center justify-between">
                       <div>
-                        <p className="font-semibold text-slate-900 dark:text-white">
-                          {tx.description}
-                        </p>
-                        <p className="text-[10px] text-slate-400">
-                          {formatDate(tx.date)} • {tx.paymentMethod}
-                        </p>
+                        <p className="font-semibold text-neutral-900 dark:text-white">{tx.description}</p>
+                        <p className="text-[10px] text-neutral-400">{formatDate(tx.date)} • {tx.paymentMethod}</p>
                       </div>
                       <span
                         className={`font-bold ${
-                          isIncome
-                            ? 'text-emerald-600'
-                            : isExpense
-                            ? 'text-rose-600'
-                            : 'text-blue-600'
+                          isIncome ? 'text-emerald-600' : isExpense ? 'text-neutral-900 dark:text-white' : 'text-neutral-500'
                         }`}
                       >
                         {isIncome ? '+' : isExpense ? '-' : ''}
