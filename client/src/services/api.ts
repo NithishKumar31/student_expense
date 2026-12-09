@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-export const API_BASE_URL = 'http://localhost:5000/api';
+export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -23,8 +23,8 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('smartspend_token');
       localStorage.removeItem('smartspend_user');
-      if (window.location.pathname !== '/auth') {
-        window.location.href = '/auth';
+      if (!window.location.hash.includes('/auth')) {
+        window.location.hash = '#/auth';
       }
     }
     return Promise.reject(error);
