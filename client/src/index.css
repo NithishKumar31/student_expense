@@ -50,11 +50,21 @@ html.dark .text-slate-500 {
   color: #f5f5f5;
 }
 
-/* Preserve bright text inside dark carbon cards */
-.bg-carbon-card,
-.bg-carbon-card .text-neutral-200,
-.bg-carbon-card .text-neutral-300,
-.bg-carbon-card .text-neutral-400 {
+/* Preserve bright text inside dark carbon cards (must beat html:not(.dark) specificity) */
+html:not(.dark) .bg-carbon-card,
+html:not(.dark) .bg-carbon-card .text-neutral-200,
+html:not(.dark) .bg-carbon-card .text-neutral-300,
+html:not(.dark) .bg-carbon-card .text-neutral-400,
+html.dark .bg-carbon-card,
+html.dark .bg-carbon-card .text-neutral-200,
+html.dark .bg-carbon-card .text-neutral-300,
+html.dark .bg-carbon-card .text-neutral-400 {
+  color: #f5f5f5;
+}
+
+/* Preserve white text on dark buttons/pills in Light Mode */
+html:not(.dark) .bg-\[\#1F2125\],
+html:not(.dark) .bg-\[\#73767C\] {
   color: #ffffff;
 }
 

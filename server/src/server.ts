@@ -23,10 +23,16 @@ import notificationRoutes from './routes/notificationRoutes.js';
 const app = express();
 
 // Security and utility middleware
-app.use(helmet());
+app.use(helmet({ crossOriginResourcePolicy: false }));
+app.use((req, res, next) => {
+  if (req.headers['access-control-request-private-network']) {
+    res.setHeader('Access-Control-Allow-Private-Network', 'true');
+  }
+  next();
+});
 app.use(
   cors({
-    origin: '*',
+    origin: true,
     credentials: true,
   })
 );

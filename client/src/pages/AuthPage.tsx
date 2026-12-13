@@ -11,7 +11,7 @@ import {
   EyeOff,
   UserCheck,
 } from 'lucide-react';
-import { apiService } from '../services/api.js';
+import { API_BASE_URL, apiService } from '../services/api.js';
 
 export const AuthPage: React.FC = () => {
   const { login, signup, demoLogin, user } = useAuth();
@@ -53,7 +53,11 @@ export const AuthPage: React.FC = () => {
         }
       }
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Authentication failed. Please check credentials.');
+      if (!err.response) {
+        setError(`Cannot reach backend server (${API_BASE_URL}). Start the backend with "npm run dev:server".`);
+      } else {
+        setError(err.response?.data?.message || 'Invalid email or password.');
+      }
     } finally {
       setLoading(false);
     }
@@ -65,8 +69,12 @@ export const AuthPage: React.FC = () => {
     try {
       await demoLogin();
       navigate('/');
-    } catch {
-      setError('Could not sign into demo account. Please check server status.');
+    } catch (err: any) {
+      if (!err.response) {
+        setError(`Cannot reach backend server (${API_BASE_URL}). Start the backend with "npm run dev:server".`);
+      } else {
+        setError(err.response?.data?.message || 'Could not sign into demo account.');
+      }
     } finally {
       setLoading(false);
     }
