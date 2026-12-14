@@ -56,7 +56,8 @@ export const AuthPage: React.FC = () => {
       if (!err.response) {
         setError(`Cannot reach backend server (${API_BASE_URL}). Start the backend with "npm run dev:server".`);
       } else {
-        setError(err.response?.data?.message || 'Invalid email or password.');
+        const validationMsg = err.response?.data?.errors?.[0]?.message;
+        setError(validationMsg || err.response?.data?.message || 'Invalid email or password.');
       }
     } finally {
       setLoading(false);
@@ -170,9 +171,35 @@ export const AuthPage: React.FC = () => {
           </div>
 
           {error && (
-            <div className="mt-4 p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-2xl text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{error}</span>
+            <div className="mt-4 p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-2xl text-rose-700 dark:text-rose-300 text-xs space-y-2">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+              {mode === 'signup' && error.toLowerCase().includes('already exists') && (
+                <div className="flex items-center gap-2 pt-1 pl-6">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('login');
+                      setError(null);
+                    }}
+                    className="px-3 py-1 rounded-full bg-[#1F2125] text-white text-[11px] font-semibold hover:bg-neutral-800 transition"
+                  >
+                    Sign In Instead
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('reset');
+                      setError(null);
+                    }}
+                    className="px-3 py-1 rounded-full bg-white border border-rose-300 text-rose-700 text-[11px] font-semibold hover:bg-rose-100 transition"
+                  >
+                    Reset Password
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
