@@ -8,13 +8,14 @@ export const validateRequest = (schema: AnyZodObject) => {
       next();
     } catch (error) {
       if (error instanceof ZodError) {
+        const formattedErrors = error.errors.map((e) => ({
+          field: e.path.join('.'),
+          message: e.message,
+        }));
         res.status(400).json({
           success: false,
-          message: 'Validation failed',
-          errors: error.errors.map((e) => ({
-            field: e.path.join('.'),
-            message: e.message,
-          })),
+          message: formattedErrors[0]?.message || 'Validation failed',
+          errors: formattedErrors,
         });
         return;
       }

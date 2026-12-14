@@ -43,9 +43,24 @@ export const AuthPage: React.FC = () => {
         await login(email, password);
         navigate('/');
       } else if (mode === 'signup') {
+        if (name.trim().length < 2) {
+          setError('Name must be at least 2 characters.');
+          setLoading(false);
+          return;
+        }
+        if (password.length < 6) {
+          setError('Password must be at least 6 characters (e.g. 312000).');
+          setLoading(false);
+          return;
+        }
         await signup(name, email, password, initialPocketMoney);
         navigate('/');
       } else if (mode === 'reset') {
+        if (newPassword.length < 6) {
+          setError('New password must be at least 6 characters.');
+          setLoading(false);
+          return;
+        }
         const res = await apiService.resetPassword({ email, newPassword });
         if (res.data?.success) {
           setSuccessMsg('Password has been reset successfully! You can now log in.');
@@ -245,7 +260,7 @@ export const AuthPage: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-xs font-medium text-neutral-600 dark:text-neutral-400">
-                    Password
+                    Password {mode === 'signup' && <span className="text-[11px] text-neutral-400">(min 6 characters)</span>}
                   </label>
                   {mode === 'login' && (
                     <button
@@ -261,7 +276,8 @@ export const AuthPage: React.FC = () => {
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
-                    placeholder="••••••••"
+                    minLength={mode === 'signup' ? 6 : undefined}
+                    placeholder={mode === 'signup' ? 'At least 6 characters' : '••••••••'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full px-4 py-2.5 text-sm bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-neutral-900/20 pr-10"
@@ -296,12 +312,13 @@ export const AuthPage: React.FC = () => {
             {mode === 'reset' && (
               <div>
                 <label className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">
-                  New Password
+                  New Password <span className="text-[11px] text-neutral-400">(min 6 characters)</span>
                 </label>
                 <input
                   type="password"
                   required
-                  placeholder="••••••••"
+                  minLength={6}
+                  placeholder="At least 6 characters"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   className="w-full px-4 py-2.5 text-sm bg-[#F3F4F6] dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-neutral-900/20"
