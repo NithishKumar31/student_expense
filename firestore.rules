@@ -1,0 +1,11 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow SmartSpend client reads/writes to all SmartSpend collections.
+    // For stricter production auth, enable Firebase Authentication and replace `true` with `request.auth != null`.
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}

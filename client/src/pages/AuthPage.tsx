@@ -69,7 +69,7 @@ export const AuthPage: React.FC = () => {
       }
     } catch (err: any) {
       if (!err.response) {
-        setError(`Cannot reach backend server (${API_BASE_URL}). Start the backend with "npm run dev:server".`);
+        setError(`Cannot connect to ${API_BASE_URL}. Please check your internet connection and Firebase Firestore Rules.`);
       } else {
         const validationMsg = err.response?.data?.errors?.[0]?.message;
         setError(validationMsg || err.response?.data?.message || 'Invalid email or password.');
@@ -87,7 +87,7 @@ export const AuthPage: React.FC = () => {
       navigate('/');
     } catch (err: any) {
       if (!err.response) {
-        setError(`Cannot reach backend server (${API_BASE_URL}). Start the backend with "npm run dev:server".`);
+        setError(`Cannot connect to ${API_BASE_URL}. Please check your internet connection and Firebase Firestore Rules.`);
       } else {
         setError(err.response?.data?.message || 'Could not sign into demo account.');
       }

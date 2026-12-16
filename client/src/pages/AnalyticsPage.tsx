@@ -66,24 +66,22 @@ export const AnalyticsPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <a
-            href={apiService.getExcelExportUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={() => apiService.exportExcel()}
             className="flex items-center gap-1.5 px-4 py-2 bg-white/10 hover:bg-white/20 text-white font-medium text-xs rounded-full transition"
           >
             <FileSpreadsheet className="w-3.5 h-3.5" />
             <span>Excel Export</span>
-          </a>
-          <a
-            href={apiService.getPdfExportUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
+          </button>
+          <button
+            type="button"
+            onClick={() => apiService.exportPdf()}
             className="flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-neutral-200 text-neutral-950 font-semibold text-xs rounded-full shadow-sm transition"
           >
             <FileText className="w-3.5 h-3.5" />
             <span>PDF Statement</span>
-          </a>
+          </button>
         </div>
       </div>
 

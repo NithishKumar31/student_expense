@@ -445,15 +445,18 @@ export const SettingsPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          <a
-            href={apiService.getBackupExportUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={async () => {
+              await apiService.exportBackup();
+              fetchSettingsData();
+              setStatusMsg('Backup JSON downloaded and logged to Firebase!');
+            }}
             className="flex items-center gap-2 px-4 py-2 bg-[#1F2125] hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 text-white font-semibold text-xs rounded-full shadow-sm transition"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download Backup (JSON)</span>
-          </a>
+          </button>
 
           <label className="flex items-center gap-2 px-4 py-2 bg-[#F3F4F6] dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 font-semibold text-xs rounded-full cursor-pointer transition">
             <Upload className="w-3.5 h-3.5" />
