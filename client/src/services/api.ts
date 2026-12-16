@@ -661,7 +661,7 @@ export const apiService = {
         );
       }
       const nowIso = new Date().toISOString();
-      const ref = await addDoc(collection(db, 'accounts'), {
+      const docData = {
         userId,
         name: data.name,
         type: data.type,
@@ -670,8 +670,9 @@ export const apiService = {
         isDefault: !!data.isDefault,
         createdAt: nowIso,
         updatedAt: nowIso,
-      });
-      return ok({ message: 'Account created successfully', account: { id: ref.id, ...data } });
+      };
+      const ref = await addDoc(collection(db, 'accounts'), docData);
+      return ok({ message: 'Account created successfully', account: { id: ref.id, ...docData } });
     } catch (err) {
       handleFirestoreError(err);
     }
