@@ -12,10 +12,11 @@ import {
   runTransaction,
   writeBatch,
 } from 'firebase/firestore';
+import { signInWithPopup, signOut } from 'firebase/auth';
 import * as XLSX from 'xlsx';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { db } from './firebase.js';
+import { db, auth, googleProvider } from './firebase.js';
 import { formatCurrency } from '../utils/formatters.js';
 import { parseVoiceInput } from '../utils/voiceParser.js';
 
@@ -566,6 +567,134 @@ export const apiService = {
       return ok({ message: 'Login successful', token: makeToken(user), user });
     } catch (err) {
       handleFirestoreError(err);
+    }
+  },
+
+  googleLogin: async () => {
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const fbUser = result.user;
+      const email = (fbUser.email || '').trim().toLowerCase();
+      if (!email) {
+        throw createApiError(400, 'Google account did not return an email address.');
+      }
+
+      await ensureSystemCategories();
+      const snap = await getDocs(query(collection(db, 'users'), where('email', '==', email)));
+
+      if (!snap.empty) {
+        const userDoc = snap.docs[0];
+        const userData = userDoc.data();
+        const nowIso = new Date().toISOString();
+        await updateDoc(userDoc.ref, {
+          googleUid: fbUser.uid,
+          photoURL: fbUser.photoURL || userData.photoURL || null,
+          updatedAt: nowIso,
+        });
+        const accounts = await fetchUserDocs('accounts', userDoc.id);
+        const user = {
+          id: userDoc.id,
+          name: userData.name || fbUser.displayName || email.split('@')[0],
+          email: userData.email,
+          preferences: userData.preferences,
+          accounts,
+        };
+        return ok({ message: 'Signed in with Google', token: makeToken(user), user });
+      }
+
+      const nowIso = new Date().toISOString();
+      const userRef = doc(collection(db, 'users'));
+      const userId = userRef.id;
+      const displayName = (fbUser.displayName || email.split('@')[0]).trim();
+      const preferences = {
+        id: `pref_${userId}`,
+        userId,
+        currency: 'INR',
+        theme: 'light',
+        dailyReminder: true,
+        budgetAlertThreshold: 0.85,
+      };
+
+      await setDoc(userRef, {
+        name: displayName,
+        email,
+        googleUid: fbUser.uid,
+        photoURL: fbUser.photoURL || null,
+        passwordHash: '',
+        preferences,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      });
+
+      const cashRef = doc(collection(db, 'accounts'));
+      const bankRef = doc(collection(db, 'accounts'));
+      const savingsRef = doc(collection(db, 'accounts'));
+
+      await Promise.all([
+        setDoc(cashRef, {
+          userId,
+          name: 'Cash Wallet',
+          type: 'CASH',
+          balance: 0,
+          isDefault: true,
+          color: '#1f2125',
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        }),
+        setDoc(bankRef, {
+          userId,
+          name: 'Bank Account',
+          type: 'BANK',
+          balance: 0,
+          isDefault: false,
+          color: '#3b82f6',
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        }),
+        setDoc(savingsRef, {
+          userId,
+          name: 'Savings Account',
+          type: 'SAVINGS',
+          balance: 0,
+          isDefault: false,
+          color: '#8b5cf6',
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        }),
+      ]);
+
+      const accounts = await fetchUserDocs('accounts', userId);
+      const user = { id: userId, name: displayName, email, preferences, accounts };
+      return ok({ message: 'Signed in with Google', token: makeToken(user), user });
+    } catch (err: any) {
+      const code = err?.code || '';
+      if (code === 'auth/popup-closed-by-user') {
+        throw createApiError(400, 'Google sign-in popup was closed. Please try again.');
+      }
+      if (code === 'auth/popup-blocked') {
+        throw createApiError(400, 'Popup was blocked by your browser. Please allow popups and try again.');
+      }
+      if (code === 'auth/operation-not-allowed' || code === 'auth/configuration-not-found') {
+        throw createApiError(
+          400,
+          'Google Sign-In is not enabled in Firebase Console yet. Go to Firebase Console -> Authentication -> Sign-in method -> enable Google.'
+        );
+      }
+      if (code === 'auth/unauthorized-domain') {
+        throw createApiError(
+          400,
+          `This domain (${window.location.hostname}) is not authorized. Add it in Firebase Console -> Authentication -> Settings -> Authorized domains.`
+        );
+      }
+      handleFirestoreError(err);
+    }
+  },
+
+  logoutFirebase: async () => {
+    try {
+      await signOut(auth);
+    } catch {
+      // Ignore signOut errors when not signed in via Firebase Auth
     }
   },
 

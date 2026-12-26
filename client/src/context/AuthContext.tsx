@@ -8,6 +8,7 @@ interface AuthContextType {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (name: string, email: string, password: string, initialPocketMoney?: number) => Promise<void>;
+  googleLogin: () => Promise<void>;
   logout: () => void;
   demoLogin: () => Promise<void>;
   refreshMe: () => Promise<void>;
@@ -70,11 +71,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const googleLogin = async () => {
+    const res = await apiService.googleLogin();
+    if (res.data?.success) {
+      const { token: newToken, user: newUser } = res.data;
+      setToken(newToken);
+      setUser(newUser);
+      localStorage.setItem('smartspend_token', newToken);
+      localStorage.setItem('smartspend_user', JSON.stringify(newUser));
+    }
+  };
+
   const demoLogin = async () => {
     await login('demo@smartspend.io', 'Password123!');
   };
 
   const logout = () => {
+    apiService.logoutFirebase();
     setUser(null);
     setToken(null);
     localStorage.removeItem('smartspend_token');
@@ -83,7 +96,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return (
     <AuthContext.Provider
-      value={{ user, token, loading, login, signup, logout, demoLogin, refreshMe }}
+      value={{ user, token, loading, login, signup, googleLogin, logout, demoLogin, refreshMe }}
     >
       {children}
     </AuthContext.Provider>
